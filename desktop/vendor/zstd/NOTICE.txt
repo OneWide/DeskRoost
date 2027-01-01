@@ -1,0 +1,20 @@
+Zstandard 1.6.0 for 64-bit Windows
+
+This distribution includes libzstd.dll and the accompanying LICENSE under
+the BSD-3-Clause option. Keep both files together when redistributing.
+
+Upstream source: https://github.com/facebook/zstd
+MSYS2 package: mingw-w64-x86_64-zstd-1.6.0-1-any.pkg.tar.zst
+Package index: https://packages.msys2.org/package/mingw-w64-x86_64-zstd
+Original paths in that package:
+  mingw64/bin/libzstd.dll
+  mingw64/share/licenses/zstd/LICENSE
+
+Package SHA-256:
+a923bc374cafd840cc05d7a35cafe84b3a8623469afe47c847ebc77509f82d7d
+DLL SHA-256:
+4471399971e1947668a42988af3ad64a5d8a8202312d263755fea5c28ecfeedd
+
+The package signature was verified against the MSYS2 package keyring.
+Both files were copied unmodified. The DLL imports only KERNEL32.dll
+and msvcrt.dll. DshZstd.cs verifies its digest before loading it.

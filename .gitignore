@@ -1,0 +1,38 @@
+# Personal archives, build outputs and test fixtures
+/archive/
+/artifacts/
+/desktop/release/
+/desktop/.checks/
+/desktop/tests/*.png
+/desktop/tests/test-*/
+*.exe
+*.pdb
+*.zip
+*.tmp
+*.bak
+
+# Local user / agent data
+activity.json
+activity.before-*.json
+settings.json
+live.json
+*.jsonl
+*.jsonl.zstd
+*.db
+*.db-shm
+*.db-wal
+.scenetable/
+.codex/
+.gemini/
+.dsh/
+.env
+.env.*
+
+# Development environment
+node_modules/
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+.DS_Store
