@@ -1,6 +1,6 @@
 # DeskRoost 社区接入指南
 
-想把其他 AI 工具接入 DeskRoost 1.0，只需让适配器在本机写入两个文件。`agent.json` 描述工具名称和角色，`events.jsonl` 逐行记录任务摘要。新工具与 Codex、dsh、Antigravity 共享桌前伙伴、书架和陪伴日。每个工具的座位按自己的提交轮次分配。桌景不会执行适配器脚本或命令，随附的 [emit.py](emit.py) 仅供开发者参考。
+想把其他 AI 工具接入 DeskRoost 1.1，只需让适配器在本机写入两个文件。`agent.json` 描述工具名称和角色，`events.jsonl` 逐行记录任务摘要。新工具与 Codex、dsh、Antigravity 共享桌前伙伴、书架和陪伴日。每个工具的座位按自己的提交轮次分配。桌景不会执行适配器脚本或命令，随附的 [emit.py](emit.py) 仅供开发者参考。
 
 ## 接入一个工具
 

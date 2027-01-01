@@ -26,9 +26,13 @@ internal sealed class CastDialog : Form {
         Teal=Color.FromArgb(30,110,106), Rose=Color.FromArgb(163,66,71),
         Soft=Color.FromArgb(244,231,207), Lilac=Color.FromArgb(225,209,240);
     static readonly string[] Skins=Roster.Skins;
-    static readonly string[] SkinNames={"龙娘敲键盘","鲸鱼娘吃饭","双星猫娘画星轨"};
+    readonly string[] SkinNames={
+        Ui.T("龙娘敲键盘","Typing Dragon"),
+        Ui.T("鲸鱼娘吃饭","Rice Bowl Whale"),
+        Ui.T("双星猫娘画星轨","Twin-Star Cat")
+    };
     static readonly string[] Modes={"auto","pin","hide"};
-    static readonly string[] ModeNames={"自动","固定","隐藏"};
+    readonly string[] ModeNames={Ui.T("自动","Auto"),Ui.T("固定","Pin"),Ui.T("隐藏","Hide")};
     static readonly string[] NoProps=new string[0];
     static readonly Color[] Tints={Color.FromArgb(229,215,241),Color.FromArgb(196,228,250),Color.FromArgb(215,220,254)};
     readonly double scale;
@@ -55,7 +59,7 @@ internal sealed class CastDialog : Form {
             c.Skin=Roster.Skin(c.Skin,Roster.DefaultSkin(c.Id));
         }
         Limit=Math.Min(3,Math.Max(Pinned,Math.Max(1,limit)));
-        Text=Desktop.Brand+" 角色与座位";
+        Text=Desktop.Brand+Ui.T(" 角色与座位"," Characters and Seats");
         AutoScaleMode=AutoScaleMode.None;
         StartPosition=FormStartPosition.Manual;
         FormBorderStyle=FormBorderStyle.FixedSingle;
@@ -87,22 +91,26 @@ internal sealed class CastDialog : Form {
         banner.Controls.Add(caption);
         for(int i=0;i<limits.Length;i++){
             int n=i+1;
-            limits[i]=MakeButton(banner,"limit"+n,n+" 位",402+i*88,56,82,34,delegate{
-                if(n<Pinned){Warn("已固定 "+Pinned+" 位。减少座位前，请先取消固定。");return;}
+            limits[i]=MakeButton(banner,"limit"+n,Ui.En?Ui.Count(n,"seat"):n+" 位",402+i*88,56,82,34,delegate{
+                if(n<Pinned){
+                    Warn(Ui.T("已固定 {0} 位。减少座位前，请先取消固定。",
+                        "{0} characters are pinned. Unpin some before reducing seats.",Pinned));
+                    return;
+                }
                 Limit=n;UpdateCast();
             });
-            limits[i].AccessibleName="最多显示 "+n+" 位";
+            limits[i].AccessibleName=Ui.T("最多显示 {0} 位",n==1?"Show up to {0} character":"Show up to {0} characters",n);
         }
-        demo=new CheckBox{Bounds=Box(304,156,326,31),Name="demo",Text="演示工作动作（不计入记录）",
+        demo=new CheckBox{Bounds=Box(304,156,326,31),Name="demo",Text=Ui.T("演示工作动作（不计入记录）","Preview work animations (no activity logged)"),
             Checked=true,ForeColor=Gold,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand};
         demo.CheckedChanged+=delegate{UpdateCast();};
         banner.Controls.Add(demo);
         var head=new Paper{Bounds=Box(0,Header,Units,Columns),BackColor=Soft};
         head.Paint+=delegate(object sender,PaintEventArgs e){
-            TextAt(e.Graphics,"工作来源",bold,Ink,22,0,164,Columns);
-            TextAt(e.Graphics,"近 7 天",bold,Ink,195,0,86,Columns,true);
-            TextAt(e.Graphics,"展示方式",bold,Ink,304,0,172,Columns,true);
-            TextAt(e.Graphics,"角色形象",bold,Ink,503,0,146,Columns,true);
+            TextAt(e.Graphics,Ui.T("工作来源","Agent"),bold,Ink,22,0,164,Columns);
+            TextAt(e.Graphics,Ui.T("近 7 天","Last 7 days"),bold,Ink,195,0,86,Columns,true);
+            TextAt(e.Graphics,Ui.T("展示方式","Seat mode"),bold,Ink,304,0,172,Columns,true);
+            TextAt(e.Graphics,Ui.T("角色形象","Character"),bold,Ink,503,0,146,Columns,true);
         };
         Controls.Add(head);
         scroll.SetBounds(0,head.Bottom,ClientSize.Width,height-S(Footer)-head.Bottom);
@@ -112,17 +120,17 @@ internal sealed class CastDialog : Form {
         list.Paint+=PaintRows;
         scroll.Controls.Add(list);
         for(int i=0;i<Choices.Length;i++)AddSource(Choices[i],i);
-        if(Choices.Length==0)scroll.Controls.Add(new Label{Text="暂无工作来源",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter});
+        if(Choices.Length==0)scroll.Controls.Add(new Label{Text=Ui.T("暂无工作来源","No agents available"),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter});
         var foot=new Paper{BackColor=Soft};
         foot.SetBounds(0,scroll.Bottom,ClientSize.Width,height-scroll.Bottom);
         Controls.Add(foot);
         hint=new Label{Bounds=Box(22,5,426,54),Font=note,TextAlign=ContentAlignment.MiddleLeft};
         foot.Controls.Add(hint);
-        var cancel=MakeButton(foot,"cancel","取消",467,14,86,36,null);
+        var cancel=MakeButton(foot,"cancel",Ui.T("取消","Cancel"),467,14,86,36,null);
         Style(cancel,Cream,Ink);
         cancel.DialogResult=DialogResult.Cancel;
         CancelButton=cancel;
-        save=MakeButton(foot,"save","保存布置",563,14,104,36,delegate{
+        save=MakeButton(foot,"save",Ui.T("保存布置","Save layout"),563,14,104,36,delegate{
             if(Pinned<=Limit)DialogResult=DialogResult.OK;
         });
         Style(save,Purple,Cream);
@@ -140,7 +148,7 @@ internal sealed class CastDialog : Form {
     int Pinned {get{return Choices.Count(c=>c.Mode=="pin");}}
     int S(int units){return (int)Math.Round(units*scale);}
     Rectangle Box(int x,int y,int w,int h){return Rectangle.FromLTRB(S(x),S(y),S(x+w),S(y+h));}
-    Font Face(int px,bool heavy){return new Font("Microsoft YaHei UI",(float)(px*scale),
+    Font Face(int px,bool heavy){return new Font(Ui.En?"Segoe UI":"Microsoft YaHei UI",(float)(px*scale),
         heavy?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);}
     Button MakeButton(Control parent,string name,string text,int x,int y,int width,int height,Action action){
         var b=new Button{Bounds=Box(x,y,width,height),Text=text,Name=name,Font=bold,FlatStyle=FlatStyle.Flat,
@@ -159,7 +167,9 @@ internal sealed class CastDialog : Form {
             string mode=Modes[j];
             buttons[j]=MakeButton(list,mode+"_"+item.Id,ModeNames[j],303+j*59,top+18,56,32,delegate{
                 if(mode=="pin" && item.Mode!="pin" && Pinned>=Limit){
-                    Warn(Limit==3?"最多固定 3 位，请先取消其他角色的固定。":"座位已固定满。请增加座位或取消其他角色的固定。");
+                    Warn(Limit==3
+                        ?Ui.T("最多固定 3 位，请先取消其他角色的固定。","All 3 seats are pinned. Unpin another character first.")
+                        :Ui.T("座位已固定满。请增加座位或取消其他角色的固定。","All seats are pinned. Add a seat or unpin a character."));
                     return;
                 }
                 item.Mode=mode;
@@ -167,7 +177,7 @@ internal sealed class CastDialog : Form {
             });
             buttons[j].AccessibleName=item.Name+" "+ModeNames[j];
         }
-        var skin=new ComboBox{Name="skin_"+item.Id,AccessibleName=item.Name+" 的角色形象",
+        var skin=new ComboBox{Name="skin_"+item.Id,AccessibleName=Ui.T("{0} 的角色形象","Character for {0}",item.Name),
             Width=S(153),DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,
             ForeColor=Ink,BackColor=Color.FromArgb(255,253,244),Cursor=Cursors.Hand};
         skin.Items.AddRange(SkinNames);
@@ -184,23 +194,26 @@ internal sealed class CastDialog : Form {
         for(int i=0;i<limits.Length;i++){
             bool chosen=i+1==Limit;
             Style(limits[i],chosen?Gold:Purple,chosen?Ink:Cream);
-            limits[i].AccessibleDescription=chosen?"已选择":"";
+            limits[i].AccessibleDescription=chosen?Ui.T("已选择","Selected"):"";
         }
         for(int i=0;i<Choices.Length;i++)for(int j=0;j<Modes.Length;j++){
             bool chosen=Choices[i].Mode==Modes[j];
             var button=modes[i][j];
             Style(button,chosen?Purple:Soft,chosen?Cream:Ink);
-            button.AccessibleDescription=chosen?"已选择":"";
+            button.AccessibleDescription=chosen?Ui.T("已选择","Selected"):"";
         }
         var seats=Roster.Seats(Choices,Limit);
         actors=seats.Select(c=>c.Skin).ToArray();
         poses=seats.Select(c=>demo.Checked?"tool":"idle").ToArray();
-        caption.Text="预览  "+(seats.Length==0?"空桌，可固定角色入座":String.Join("、",seats.Select(c=>c.Name)));
+        caption.Text=Ui.T("预览  ","Preview  ")+(seats.Length==0
+            ?Ui.T("空桌，可固定角色入座","Pin a character to fill a seat")
+            :String.Join(Ui.En?", ":"、",seats.Select(c=>c.Name)));
         demo.Enabled=seats.Length>0;
         save.Enabled=Pinned<=Limit;
         hint.ForeColor=Muted;
-        hint.Text="未接入的来源也能固定角色，此操作不会连接工具。\n隐藏角色不会停止记录，所有来源共享成长进度。";
-        if(!save.Enabled)Warn("最多固定 3 位，请先取消多余的固定。");
+        hint.Text=Ui.T("未接入的来源也能固定角色，此操作不会连接工具。\n隐藏角色不会停止记录，所有来源共享成长进度。",
+            "You can pin a character without connecting its agent.\nHidden agents still contribute to shared progress.");
+        if(!save.Enabled)Warn(Ui.T("最多固定 3 位，请先取消多余的固定。","Unpin extra characters to stay within the 3-seat limit."));
         list.Invalidate();
         Render();
     }
@@ -222,12 +235,13 @@ internal sealed class CastDialog : Form {
     }
     void Banner(object sender,PaintEventArgs e){
         var g=e.Graphics;
-        TextAt(g,"桌景角色",title,Cream,302,10,144,37);
-        Fill(g,Gold,414,23,2,10);Fill(g,Gold,410,27,10,2);Fill(g,Gold,427,34,4,4);
-        TextAt(g,"同桌上限",bold,Gold,303,56,96,34);
-        TextAt(g,"固定角色先入座，自动模式优先选正在工作的来源。",body,Cream,303,95,374,21);
-        TextAt(g,"三人同桌时，近 7 天提交轮次最多的坐中间。",body,Cream,303,116,374,21);
-        TextAt(g,"轮次相同看最近使用时间。未使用的来源不会自动入座。",note,Lilac,303,138,374,20);
+        TextAt(g,Ui.T("桌景角色","Characters"),title,Cream,302,10,144,37);
+        int star=Ui.En?440:414;
+        Fill(g,Gold,star,23,2,10);Fill(g,Gold,star-4,27,10,2);Fill(g,Gold,star+13,34,4,4);
+        TextAt(g,Ui.T("同桌上限","Seat limit"),bold,Gold,303,56,96,34);
+        TextAt(g,Ui.T("固定角色先入座，自动模式优先选正在工作的来源。","Pinned characters sit first. Auto favors busy agents."),body,Cream,303,95,374,21);
+        TextAt(g,Ui.T("三人同桌时，近 7 天提交轮次最多的坐中间。","With 3 seats, the 7-day leader takes the middle seat."),body,Cream,303,116,374,21);
+        TextAt(g,Ui.T("轮次相同看最近使用时间。未使用的来源不会自动入座。","Recent use breaks ties. Auto skips unused agents."),note,Lilac,303,138,374,20);
         Fill(g,Gold,0,Header-3,Units,3);
     }
     void PaintRows(object sender,PaintEventArgs e){
@@ -239,11 +253,11 @@ internal sealed class CastDialog : Form {
             Fill(g,Tints[Array.IndexOf(Skins,c.Skin)],21,top+10,48,48);
             Pixel(g,pictures[c.Skin],Box(21,top+10,48,48));
             TextAt(g,c.Name,bold,Ink,81,top+9,111,26);
-            string status=!c.Connected?"未接入":c.Active?"工作中":"已接入";
+            string status=!c.Connected?Ui.T("未接入","Not connected"):c.Active?Ui.T("工作中","Working"):Ui.T("已接入","Connected");
             var tint=c.Connected?Teal:Muted;
             Fill(g,tint,82,top+43,6,6);
             TextAt(g,status,note,tint,94,top+34,102,24);
-            TextAt(g,c.Count+" 轮",bold,c.Count>0?Purple:Muted,191,top,94,Row,true);
+            TextAt(g,Ui.En?Ui.Count(c.Count,"turn"):c.Count+" 轮",bold,c.Count>0?Purple:Muted,191,top,94,Row,true);
             if(i+1<Choices.Length)Fill(g,Edge,21,top+Row-1,632,1);
         }
     }

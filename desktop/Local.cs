@@ -85,14 +85,16 @@ internal sealed class Preferences {
     public bool Dsh {get;set;}
     public bool Antigravity {get;set;}
     public bool Community {get;set;}
+    public string Language {get;set;}
     public int Seats {get;set;}
     public Dictionary<string,SeatPreference> Cast {get;set;}
-    public Preferences(){Zoom=2;Pinned=true;Opacity=100;Seats=3;Cast=new Dictionary<string,SeatPreference>();}
+    public Preferences(){Zoom=2;Pinned=true;Opacity=100;Seats=3;Language=Ui.Auto;Cast=new Dictionary<string,SeatPreference>();}
     public static Preferences Load(string directory){
         try{
             var file=Path.Combine(directory,"settings.json");
             if(File.Exists(file)&&new FileInfo(file).Length<32768){
                 var p=new JavaScriptSerializer().Deserialize<Preferences>(File.ReadAllText(file));
+                p.Language=Ui.Normalize(p.Language);
                 if(p.Cast==null||p.Cast.Count>64)p.Cast=new Dictionary<string,SeatPreference>();
                 // Let the source's own default replace an unavailable appearance.
                 foreach(var seat in p.Cast.Values)if(seat!=null)seat.Skin=Roster.Skin(seat.Skin,null);

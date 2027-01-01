@@ -50,7 +50,7 @@ if ([Reflection.AssemblyName]::GetAssemblyName($exe).Version -ne $declared) {
 }
 
 $shared = @(
-    'README.md', 'Community/README.md', 'Community/emit.py',
+    'README.md', 'README.en.md', 'Community/README.md', 'Community/emit.py',
     'vendor/zstd/libzstd.dll', 'vendor/zstd/LICENSE', 'vendor/zstd/NOTICE.txt'
 )
 $windows = $shared + @(
@@ -69,6 +69,7 @@ $source = @(
     'docs/images/companions.png', 'docs/images/Conversation.png', 'docs/images/PartnerMini.png',
     'docs/images/Recovery.png', 'docs/images/Reviving.png', 'docs/images/Awards.png', 'docs/images/lifetime.png',
     'docs/images/showcase-recovery.png', 'docs/images/showcase-modes.png', 'docs/images/showcase-windows.png',
+    'docs/images/showcase-recovery-en.png', 'docs/images/showcase-windows-en.png',
     'desktop/BUILD.md', 'desktop/build.ps1', 'desktop/app.manifest',
     'desktop/assets/Items.txt', 'desktop/assets/Partners.txt', 'desktop/assets/Lighthouse.ico',
     'desktop/hook/Check.cs', 'desktop/hook/FileTypes.cs', 'desktop/hook/Hook.cs',

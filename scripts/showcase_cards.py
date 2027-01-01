@@ -276,4 +276,8 @@ def build_desktop_modes(out_name="showcase-modes.png"):
 if __name__ == "__main__":
     build_pair_card("Recovery.png", "Reviving.png", "showcase-recovery.png", arrow=True, seed=23)
     build_pair_card("Cast.png", "Awards.png", "showcase-windows.png", arrow=False, seed=31)
+    samples = IMAGES.parents[1] / "desktop" / ".checks"
+    if all((samples / name).exists() for name in ("Recovery.en.png", "Reviving.en.png", "Cast.en.png", "Awards.en.png")):
+        build_pair_card(samples / "Recovery.en.png", samples / "Reviving.en.png", "showcase-recovery-en.png", arrow=True, seed=23)
+        build_pair_card(samples / "Cast.en.png", samples / "Awards.en.png", "showcase-windows-en.png", arrow=False, seed=31)
     build_desktop_modes("showcase-modes.png")

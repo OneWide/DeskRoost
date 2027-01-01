@@ -7,7 +7,7 @@
   同屏展示 Codex、dsh 和 Antigravity 的任务状态，并根据写入的文件类型养成 20 种像素伙伴。
 </p>
 
-<p><img src="https://img.shields.io/badge/Windows-10%2F11_x64-4493F8?style=flat-square" alt="Windows 10/11 x64">&nbsp;<img src="https://img.shields.io/badge/.NET-4.8_WinForms-512BD4?style=flat-square" alt=".NET 4.8 WinForms">&nbsp;<img src="https://img.shields.io/badge/Local_Only-No_Server-2ea043?style=flat-square" alt="Local Only">&nbsp;<img src="https://img.shields.io/badge/release-v1.0-2ea043?style=flat-square" alt="v1.0">&nbsp;<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f4c430?style=flat-square" alt="MIT License"></a></p>
+<p><img src="https://img.shields.io/badge/Windows-10%2F11_x64-4493F8?style=flat-square" alt="Windows 10/11 x64">&nbsp;<img src="https://img.shields.io/badge/.NET-4.8_WinForms-512BD4?style=flat-square" alt=".NET 4.8 WinForms">&nbsp;<img src="https://img.shields.io/badge/Local_Only-No_Server-2ea043?style=flat-square" alt="Local Only">&nbsp;<img src="https://img.shields.io/badge/release-v1.1-2ea043?style=flat-square" alt="v1.1">&nbsp;<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f4c430?style=flat-square" alt="MIT License"></a></p>
 
 <sub><a href="README.md">English</a> · <b>简体中文</b> · <a href="#快速开始">快速开始</a> · <a href="#功能预览">功能预览</a> · <a href="#本地数据">本地数据</a> · <a href="desktop/README.md">使用说明</a></sub>
 
@@ -38,7 +38,9 @@ DeskRoost 是一个本地运行的 Windows 桌面悬浮窗，将 **Codex**、**d
 
 适用于 **Windows 10 / 11 x64**，需要 **.NET Framework 4.8**。
 
-- **[Windows 压缩包](https://github.com/OneWide/DeskRoost/releases/download/v1.0/DeskRoost-Windows-1.0.zip)**：完整解压后运行 `DeskRoost.exe`。从旧版升级时请保留原有 Codex 插件，详见[升级说明](desktop/README.md#从旧版本升级)。
+桌景默认跟随 Windows 显示语言。右键打开 **语言 / Language**，可在简体中文和 English 之间切换。
+
+- **[Windows 压缩包](https://github.com/OneWide/DeskRoost/releases/download/v1.1/DeskRoost-Windows-1.1.zip)**：完整解压后运行 `DeskRoost.exe`。从旧版升级时请保留原有 Codex 插件，详见[升级说明](desktop/README.md#从旧版本升级)。
 - **源码运行**（像素素材已包含在仓库内）：
 
 ```powershell
@@ -57,7 +59,7 @@ DeskRoost 是一个本地运行的 Windows 桌面悬浮窗，将 **Codex**、**d
 ## 功能预览
 
 <div align="center">
-  <img src="docs/images/deskroost.gif" width="600" alt="DeskRoost 1.0 桌景动画，展示三位角色与桌前伙伴的动态效果。">
+  <img src="docs/images/deskroost.gif" width="600" alt="DeskRoost 1.1 桌景动画，展示三位角色与桌前伙伴的动态效果。">
   <br>
   <sub>入座者中近 7 天提交轮次最多的居中就座。</sub>
 </div>
@@ -151,4 +153,4 @@ DeskRoost 是一个本地运行的 Windows 桌面悬浮窗，将 **Codex**、**d
 
 ## 许可证
 
-DeskRoost **1.0** 采用 [MIT 许可证](LICENSE) 发布。随附的 Zstandard（`desktop/vendor/zstd/`）保留其原有 [BSD-3-Clause 许可证](desktop/vendor/zstd/LICENSE)，其余参考来源见[素材与依赖](docs/SOURCES.md)。
+DeskRoost **1.1** 采用 [MIT 许可证](LICENSE) 发布。随附的 Zstandard（`desktop/vendor/zstd/`）保留其原有 [BSD-3-Clause 许可证](desktop/vendor/zstd/LICENSE)，其余参考来源见[素材与依赖](docs/SOURCES.md)。

@@ -50,7 +50,7 @@ internal static class WindowTests {
         // activity must not leak into this disposable test profile.
         var fixtureKey=CodexHistory.Key("fixture-private","test01");
         // A v0.8.2 user may have exited with animation paused.
-        var prefs=new Preferences{X=96,Y=96,Located=true,Zoom=1,Pinned=false,Collect=true};prefs.Save(home);
+        var prefs=new Preferences{Language=Ui.Chinese,X=96,Y=96,Located=true,Zoom=1,Pinned=false,Collect=true};prefs.Save(home);
         string settings=Path.Combine(home,"settings.json");
         File.WriteAllText(settings,File.ReadAllText(settings).Insert(1,"\"Paused\":true,"));
         try{
@@ -254,6 +254,39 @@ internal static class WindowTests {
             b.Save(path,System.Drawing.Imaging.ImageFormat.Png);
         }
     }
+    static void SwitchLanguage(Desktop w,string option){
+        Call(w,"RebuildMenu");
+        var menu=Field<ContextMenuStrip>(w,"menu");
+        var lang=menu.Items.OfType<ToolStripMenuItem>().Single(i=>i.Text.Contains("Language"));
+        lang.DropDownItems.OfType<ToolStripMenuItem>().Single(i=>i.Text==option).PerformClick();
+        Wait(80);
+        Call(w,"RebuildMenu");
+        var updated=menu.Items.OfType<ToolStripMenuItem>().Single(i=>i.Text.Contains("Language"));
+        Check(updated.DropDownItems.OfType<ToolStripMenuItem>().Single(i=>i.Checked).Text==option,"checked language");
+    }
+    static GrowthDialog CheckEnglish(Desktop w,string local,GrowthDialog previous){
+        Call(w,"OpenSetup");Wait(50);
+        var originalSetup=Field<ConnectDialog>(w,"setup");
+        SwitchLanguage(w,"English");
+        Check(previous.IsDisposed&&originalSetup.IsDisposed,"refresh open dialogs");
+        var setup=Field<ConnectDialog>(w,"setup");
+        Check(setup.Text=="DeskRoost Connect Codex","English setup");
+        setup.Close();
+        var album=Field<GrowthDialog>(w,"album");
+        var menu=Field<ContextMenuStrip>(w,"menu");
+        var entries=menu.Items.OfType<ToolStripMenuItem>().Select(i=>i.Text).ToArray();
+        Check(Ui.En&&entries.Contains("Connect Codex…")&&entries.Contains("Track file writes")&&
+            entries.Any(t=>t.StartsWith("Growth Journal"))&&entries.Contains("Exit DeskRoost"),"English menu");
+        Check(Field<Scene>(w,"art").Names["docs"]=="Documents"&&album.Text=="DeskRoost Growth Journal","English journal");
+        Check(Preferences.Load(Field<string>(w,"directory")).Language==Ui.English,"English persisted");
+        var list=Part<ListBox>(album,"roster");
+        list.SelectedItem="C++";
+        Check(Part<Button[]>(album,"awards").All(b=>b.Enabled),"keepsakes intact");
+        Shot(album,Path.Combine(local,"Awards.en.png"));
+        list.SelectedItem="Go";
+        Shot(album,Path.Combine(local,"Recovery.en.png"));
+        return album;
+    }
     static void CheckGrowth(Desktop w,string local){
         var a=Field<Activity>(w,"history");
         var now=DateTime.Now;
@@ -345,11 +378,20 @@ internal static class WindowTests {
         Check(current.Previewing&&current.Partner=="cpp"&&current.Rank==5&&a.Progress("go",now).Level==0&&
             a.ActiveDays("go")==60&&a.Books==28&&a.Front(now)=="typescript","reward previews never restore or credit");
         list.SelectedItem="Go";
+        album=CheckEnglish(w,local,album);
+        list=Part<ListBox>(album,"roster");
+        awards=Part<Button[]>(album,"awards");
         a.Import(new[]{new HistoryEntry{At=now,Turn="2"+new string('1',31),Items=new[]{"go"}}},now);
         typeof(GrowthDialog).GetMethod("UpdateAlbum",Private).Invoke(album,null);
         var restored=a.Progress("go",now);
         Check((string)list.SelectedItem=="Go"&&restored.Level==1&&restored.RecoverDays==2&&restored.Away==0&&
             awards.Count(b=>b.Enabled)==3,"one active day restores one stage, preserving the selection and rewards");
+        Shot(album,Path.Combine(local,"Reviving.en.png"));
+        SwitchLanguage(w,"简体中文");
+        album=Field<GrowthDialog>(w,"album");
+        Check(!Ui.En&&album.Text=="DeskRoost 成长图鉴"&&a.Front(now)=="typescript"&&a.Books==28&&
+            a.Progress("go",now).Level==1&&a.Progress("go",now).Rank==3,"language round trip preserves growth");
+        Part<ListBox>(album,"roster").SelectedItem="Go";
         Shot(album,Path.Combine(local,"Reviving.png"));
         album.Close();Wait(40);
         Check(album.IsDisposed,"album closes");

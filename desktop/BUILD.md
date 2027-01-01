@@ -18,7 +18,7 @@
 
 为了兼容已有安装，DeskRoost 保留了原存档路径和 Codex 插件标识 `lighthouse@scenetable-desktop`。更换已注册的 Codex 插件目录后，需要重新注册本地插件源。日常升级请保留原位置的 `CodexPlugin`，详见[升级说明](README.md#从旧版本升级)。
 
-- `-OfflineTests` 运行 Codex 钩子检查和 18 项离线测试，覆盖合成历史、分类、隐私过滤、按轮合并、旧档升级、退化与复苏、长期收藏、动作优先级、预览、书架和像素资源。
+- `-OfflineTests` 运行 Codex 钩子检查和 19 项离线测试，覆盖合成历史、分类、隐私过滤、按轮合并、旧档升级、退化与复苏、长期收藏、动作优先级、预览、书架、像素资源和语言偏好。
 - `-KeepPlugin` 只重建桌面端，保留插件文件。目标目录中必须已有完整的 `CodexPlugin`。调试时可将插件复制到另一个构建目录，再用 `-OutputRoot` 指向该目录并带上 `-KeepPlugin`，避免覆盖已审查的钩子。
 
 ## 完整测试
@@ -29,7 +29,7 @@
 
 先退出正在运行的 DeskRoost，再在 Windows 桌面会话中执行 `-Tests`。测试会短暂显示一座小屋，向它发送虚构的工作事件并补录合成的文件变更。限制跨进程管道的隔离环境会导致连接失败。测试进度写入临时文件夹，不会修改真实记录或注册插件。
 
-完整测试包含 18 项离线测试和 5 项额外的进程、窗口及设置验证，另有独立的 Codex 钩子检查。用于文档的示例截图使用合成进度，发布前从 `desktop/.checks/` 挑选并复制到 `docs/images/`。
+完整测试包含 19 项离线测试和 5 项额外的进程、窗口及设置验证，另有独立的 Codex 钩子检查。完整测试会在 `desktop/.checks/` 生成中英文窗口截图。安装 Pillow 后，在仓库根目录运行 `python -B scripts/showcase_cards.py` 即可更新两种语言的展示图。
 
 ## 代码与测试索引
 
@@ -43,7 +43,7 @@
 | [GrowthDialog.cs](GrowthDialog.cs)、[Moments.cs](Moments.cs) | 从内存进度绘制图鉴和足迹。用单调时钟调度一次性动作 | [GrowthTests](tests/GrowthTests.cs) 验证养成行为，输出 `Growth.png`。窗口测试输出 `Album.png`、`Journal.png`、[Recovery.png](../docs/images/Recovery.png)、[Reviving.png](../docs/images/Reviving.png) 和 [Awards.png](../docs/images/Awards.png) |
 | [Partners.cs](Partners.cs)、[Scene.cs](Scene.cs) | 选择伙伴图集和房间陈设，合成休眠、动作、配饰、异色和金杯 | [AwardTests](tests/AwardTests.cs) 检查 20 种伙伴和桌灯的五档收藏、普通和迷你布局、3 秒预览及原有常驻的恢复 |
 
-v1.0 沿用 v0.9 的存档格式 3。按类型保存去重后的本地日期，最近七天另存按轮统计和去重标记。从格式 1 或 2 迁移时保留各类累计下限，首次保存通过 `File.Replace` 同时生成旧档备份。缺少日期的旧总数仍可解锁收藏，未知时段不推算退化。更高版本或无法识别的存档会阻止覆盖。
+v1.1 沿用 v0.9 的存档格式 3。按类型保存去重后的本地日期，最近七天另存按轮统计和去重标记。从格式 1 或 2 迁移时保留各类累计下限，首次保存通过 `File.Replace` 同时生成旧档备份。缺少日期的旧总数仍可解锁收藏，未知时段不推算退化。更高版本或无法识别的存档会阻止覆盖。
 
 `Activity.Progress` 按本地日期缓存结果。跨日、新增日期或清空存档会使缓存失效。检查[成长规则](../docs/PROJECT.md#换了工作方向伙伴会怎样)时，注意区分以下两种计数。
 

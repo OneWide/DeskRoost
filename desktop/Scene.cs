@@ -17,12 +17,23 @@ internal sealed class Scene : IDisposable {
     static Stream Resource(string file) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(file); }
     public readonly Bitmap Frame = new Bitmap(256,164,PixelFormat.Format32bppPArgb);
     public static readonly Rectangle Full = new Rectangle(0,0,256,164), Mini = new Rectangle(56,8,144,144);
-    public Scene() {
+    static readonly Dictionary<string,string> englishNames=new Dictionary<string,string>{
+        {"docs","Documents"},{"chat","Chat"},{"art","Art"},{"assembly","Assembly"},
+        {"notebook","Notebooks"},{"slides","Presentations"},{"sheets","Spreadsheets"},
+        {"audio","Audio"},{"midi","Music"},{"video","Video"},{"model","3D modeling"},
+        {"vector","Vector art"},{"research","Research"},{"translation","Translation"},{"meeting","Meetings"}
+    };
+    public Scene() { RefreshLanguage(); }
+    internal void RefreshLanguage() {
+        // Reload only labels on a language change. The icon indices stay fixed.
+        bool first=index.Count==0;
         using(var reader=new StreamReader(Resource("Items.txt"))) {
             string s;
             while((s=reader.ReadLine())!=null) {
                 int p=s.IndexOf(' '); if(p<0) continue;
-                Names.Add(s.Substring(0,p),s.Substring(p+1));index.Add(s.Substring(0,p),index.Count);
+                string id=s.Substring(0,p),english;
+                if(first)index.Add(id,index.Count);
+                Names[id]=Ui.En&&englishNames.TryGetValue(id,out english)?english:s.Substring(p+1);
             }
         }
     }
@@ -346,7 +357,7 @@ internal sealed class Surface : IDisposable {
         var h=new Header{size=40,width=target.Width,height=-target.Height,planes=1,depth=32};
         dc=CreateCompatibleDC(IntPtr.Zero);
         bitmap=CreateDIBSection(dc,ref h,0,out pixels,IntPtr.Zero,0);
-        if(dc==IntPtr.Zero||bitmap==IntPtr.Zero||pixels==IntPtr.Zero){Dispose();throw new InvalidOperationException("无法创建设备位图");}
+        if(dc==IntPtr.Zero||bitmap==IntPtr.Zero||pixels==IntPtr.Zero){Dispose();throw new InvalidOperationException(Ui.T("无法创建设备位图","Cannot create the display bitmap."));}
         old=SelectObject(dc,bitmap);
         size=target;
     }

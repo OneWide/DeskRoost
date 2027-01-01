@@ -4,9 +4,9 @@ using System.Threading;
 using System.Windows.Forms;
 using System.Reflection;
 [assembly:AssemblyTitle(Desktop.Brand)]
-[assembly:AssemblyDescription("随工作变化的像素桌景")]
+[assembly:AssemblyDescription("A pixel desktop home for coding agents")]
 [assembly:AssemblyProduct(Desktop.Brand)]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.1.0.0")]
 internal static class Program {
     [STAThread]
     static void Main(string[] args){
@@ -41,7 +41,7 @@ internal static class Program {
                     Application.Run(window);
                 }
             }catch(Exception e){
-                MessageBox.Show("桌景启动失败。请确认文件已完整解压。"+Environment.NewLine+e.Message,Desktop.Brand,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                MessageBox.Show(Ui.T("桌景启动失败。请确认文件已完整解压。","DeskRoost could not start. Extract the entire ZIP and try again.")+Environment.NewLine+e.Message,Desktop.Brand,MessageBoxButtons.OK,MessageBoxIcon.Warning);
             }finally{mutex.ReleaseMutex();}
         }
     }

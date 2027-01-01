@@ -40,6 +40,18 @@ internal sealed class GrowthDialog : Form {
     const int Detail=272, DetailWidth=530, StageWidth=170, AwardWidth=98;
     static readonly int[] Milestones={1,3,7};
     static readonly string[] Levels={"休眠","一阶","二阶","三阶"};
+    static string Level(int n) {
+        return Ui.T(Levels[n],n==0?"Asleep":"Stage "+n);
+    }
+    static string Days(int n) {
+        return Ui.En?Ui.Count(n,"day"):n+" 天";
+    }
+    static string Turns(int n) {
+        return Ui.En?Ui.Count(n,"turn"):n+" 轮";
+    }
+    static string SaveError() {
+        return Ui.T("进度保存异常，请检查存档版本和目录权限。","Could not save progress. Check the save version and folder permissions.");
+    }
     static readonly Color Ink=Color.FromArgb(52,40,72), Purple=Color.FromArgb(88,61,111),
         Cream=Color.FromArgb(255,248,230), Edge=Color.FromArgb(226,209,184),
         Muted=Color.FromArgb(106,87,103), Gold=Color.FromArgb(255,202,116),
@@ -72,7 +84,7 @@ internal sealed class GrowthDialog : Form {
         this.guests=guests;
         this.activity=activity;
         this.scene=scene;
-        Text=Desktop.Brand+" 成长图鉴";
+        Text=Desktop.Brand+Ui.T(" 成长图鉴"," Growth Journal");
         AutoScaleMode=AutoScaleMode.None;
         StartPosition=FormStartPosition.Manual;
         FormBorderStyle=FormBorderStyle.FixedSingle;
@@ -104,11 +116,11 @@ internal sealed class GrowthDialog : Form {
             else PaintPartners(e.Graphics);
         };
         Controls.Add(banner);Controls.Add(scroll);scroll.Controls.Add(page);
-        partners=Link(banner,"桌前伙伴",439,16,108,delegate{Switch(Tab.Partners);});
-        home=Link(banner,"小屋日记",555,16,108,delegate{Switch(Tab.Diary);});
-        journal=Link(banner,"全部足迹",671,16,131,delegate{Switch(Tab.Journal);});
+        partners=Link(banner,Ui.T("桌前伙伴","Companions"),439,16,108,delegate{Switch(Tab.Partners);});
+        home=Link(banner,Ui.T("小屋日记","Diary"),555,16,108,delegate{Switch(Tab.Diary);});
+        journal=Link(banner,Ui.T("全部足迹","Activity"),671,16,131,delegate{Switch(Tab.Journal);});
         roster=new ListBox{
-            Name="partnerList",AccessibleName="桌前伙伴，按近七天写入轮次排序",
+            Name="partnerList",AccessibleName=Ui.T("桌前伙伴，按近七天写入轮次排序","Companions ranked by turns with file writes in the last seven days"),
             Bounds=Box(10,43,Split-19,Row*VisibleRows),IntegralHeight=false,
             DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=S(Row),
             BackColor=Soft,ForeColor=Ink,BorderStyle=BorderStyle.None,Cursor=Cursors.Hand
@@ -123,23 +135,23 @@ internal sealed class GrowthDialog : Form {
         page.Controls.Add(roster);
         for(int i=0;i<forms.Length;i++)forms[i]=Card(false,i+1,preview);
         for(int i=0;i<awards.Length;i++)awards[i]=Card(true,i+1,preview);
-        show=Link(page,"桌上预览",272,399,170,delegate {
+        show=Link(page,Ui.T("桌上预览","Preview on desk"),272,399,170,delegate {
             if(activity.PartnerStage(selected)>0)preview("partner:"+selected);
         });
-        stick=Link(page,"常驻桌前",452,399,170,delegate {
+        stick=Link(page,Ui.T("常驻桌前","Pin to desk"),452,399,170,delegate {
             if(activity.PartnerStage(selected)==0)return;
             activity.PinnedPartner=selected;
             Notify();
         });
-        automatic=Link(page,"自动轮换",632,399,170,delegate {
+        automatic=Link(page,Ui.T("自动轮换","Auto-select"),632,399,170,delegate {
             activity.PinnedPartner=null;
             browsing=false;
             Notify();
         });
-        books=Place("书堆边",272,false);
-        lamp=Place("台灯边",365,true);
+        books=Place(Ui.T("书堆边","By books"),272,false);
+        lamp=Place(Ui.T("台灯边","By lamp"),365,true);
         pin=new CheckBox{
-            Bounds=Box(272,476,520,31),Text="没有其他伙伴时，让小蛇留在桌前睡觉",
+            Bounds=Box(272,476,520,31),Text=Ui.T("没有其他伙伴时，让小蛇留在桌前睡觉","Let the snake sleep on the desk when no other companion is around"),
             FlatStyle=FlatStyle.Flat,ForeColor=Ink,Cursor=Cursors.Hand
         };
         page.Controls.Add(pin);
@@ -147,10 +159,10 @@ internal sealed class GrowthDialog : Form {
             if(activity.PythonStage>0)activity.PinPython=pin.Checked;
             Notify();
         };
-        deliver=Link(page,"预览送书签",632,446,170,delegate {
+        deliver=Link(page,Ui.T("预览送书签","Preview bookmark"),632,446,170,delegate {
             if(activity.PythonStage>=3)preview("deliver");
         });
-        stretch=Link(page,"预览伸懒腰",614,81,134,delegate {
+        stretch=Link(page,Ui.T("预览伸懒腰","Preview stretch"),614,81,134,delegate {
             if(activity.CompanionDays>=3)preview("stretch");
         });
         UpdateAlbum();
@@ -160,7 +172,7 @@ internal sealed class GrowthDialog : Form {
     int S(int units){return (int)Math.Round(units*scale);}
     Rectangle Box(int x,int y,int w,int h){return Rectangle.FromLTRB(S(x),S(y),S(x+w),S(y+h));}
     Font Face(int pixels,bool heavy) {
-        return new Font("Microsoft YaHei UI",(float)(pixels*scale),heavy?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);
+        return new Font(Ui.T("Microsoft YaHei UI","Segoe UI"),(float)(pixels*scale),heavy?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);
     }
     Button Link(Control parent,string label,int x,int y,int w,Action action) {
         var b=new Button{
@@ -238,7 +250,7 @@ internal sealed class GrowthDialog : Form {
             roster.SelectedIndex=at;
             if(browsing&&top>=0&&top<=at&&at<top+VisibleRows)roster.TopIndex=top;
         }finally{roster.EndUpdate();updating=false;}
-        journal.Text="全部足迹  "+entries.Count;
+        journal.Text=Ui.T("全部足迹  ","Activity  ")+entries.Count;
         SyncControls();
     }
     static void Highlight(Button b,bool on){
@@ -257,12 +269,12 @@ internal sealed class GrowthDialog : Form {
         roster.Visible=show.Visible=stick.Visible=automatic.Visible=main;
         for(int i=0;i<forms.Length;i++)SyncCard(forms[i],false,i+1,main);
         for(int i=0;i<awards.Length;i++)SyncCard(awards[i],true,i+1,main);
-        stick.Text=fixedHere?"已常驻":"常驻桌前";
+        stick.Text=fixedHere?Ui.T("已常驻","Pinned"):Ui.T("常驻桌前","Pin to desk");
         Highlight(stick,fixedHere);
         Highlight(automatic,!fixedSeat);
         show.Enabled=stick.Enabled=activity.PartnerStage(selected)>0;
         if(!show.Enabled)show.BackColor=stick.BackColor=Edge;else show.BackColor=Teal;
-        automatic.Text=fixedSeat?"恢复自动":"自动轮换";
+        automatic.Text=fixedSeat?Ui.T("恢复自动","Resume auto"):Ui.T("自动轮换","Auto-select");
         stretch.Visible=tab==Tab.Diary&&activity.CompanionDays>=3;
         deliver.Visible=python&&activity.PythonStage>=3;
         books.Visible=lamp.Visible=python;
@@ -279,7 +291,8 @@ internal sealed class GrowthDialog : Form {
         b.Enabled=reward?selection.Growth.Rank>=index:selection.Growth.Best>=index;
         string what=reward?Partners.Award(index)+" "+Partners.Reward(selected,index):Partners.Step(selected,index);
         int days=(reward?PartnerProgress.Milestones:Milestones)[index-1];
-        b.AccessibleName=Partners.Label(selected)+" "+days+" 天 "+what+(b.Enabled?"，桌上预览":"，尚未解锁");
+        b.AccessibleName=Partners.Label(selected)+" "+Days(days)+" "+what+
+            (b.Enabled?Ui.T("，桌上预览",", preview on desk"):Ui.T("，尚未解锁",", locked"));
     }
     void LabelAt(Graphics g,string text,Font font,Color color,int x,int y,int w,int h,bool right=false) {
         TextRenderer.DrawText(g,text,font,Box(x,y,w,h),color,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|
@@ -300,8 +313,9 @@ internal sealed class GrowthDialog : Form {
     void PaintHeader(object sender,PaintEventArgs e) {
         var g=e.Graphics;
         if(Icon!=null)g.DrawIcon(Icon,Box(22,13,40,40));
-        LabelAt(g,"成长图鉴",title,Cream,74,12,116,42);
-        Star(g,196,29,Gold);Fill(g,Gold,206,38,4,4);
+        int star=Ui.En?267:196;
+        LabelAt(g,Ui.T("成长图鉴","Growth Journal"),title,Cream,74,12,star-80,42);
+        Star(g,star,29,Gold);Fill(g,Gold,star+10,38,4,4);
         Fill(g,Gold,0,Header-3,Units,3);
     }
     void Picture(Graphics g,string id,int stage,int x,int y,int size) {
@@ -344,7 +358,8 @@ internal sealed class GrowthDialog : Form {
         Color fg=on?Cream:r.Stage>0?Ink:Muted;
         LabelAt(g,Partners.Label(r.Id),bold,fg,53,rowTop,94,Row);
         int edge=(int)Math.Round(rect.Width/scale)-8;
-        string count=r.Id=="idle"?"陪伴":r.Stage==0?"未解锁":r.Growth.Level==0?"休眠":r.Writes+" 轮";
+        string count=r.Id=="idle"?Ui.T("陪伴","Lamp"):r.Stage==0?Ui.T("未解锁","Locked"):
+            r.Growth.Level==0?Level(0):Ui.En?r.Writes.ToString():Turns(r.Writes);
         LabelAt(g,count,note,on?Gold:r.Writes>0?Teal:Muted,146,rowTop,edge-146,Row,true);
         if((e.State&DrawItemState.Focus)!=0)e.DrawFocusRectangle();
     }
@@ -369,19 +384,27 @@ internal sealed class GrowthDialog : Form {
             Star(g,15,14,Cream);
             Star(g,w-15,14,Cream);
         }
-        Center(g,days+" 天",note,open?Ink:Muted,0,2,w,22);
+        Center(g,Days(days),note,open?Ink:Muted,0,2,w,22);
         Center(g,reward?Partners.Reward(r.Id,n):Partners.Step(r.Id,n),bold,open?Ink:Muted,0,reward?69:75,w,23);
         if(reward)Center(g,Partners.Award(n),note,open?Rose:Muted,0,90,w,20);
         Fill(g,!open?Edge:hover?Purple:current?Teal:reward?Gold:Edge,0,h-3,w,3);
     }
     string Status(Entry r) {
         var p=r.Growth;
-        if(p.Best==0)return "首次写入 "+Partners.Label(r.Id)+" 文件后解锁。";
-        if(p.RecoverDays>0)
-            return (p.Away>0?"已离开 "+p.Away+" 个活跃日":"正在复苏")+"，再活跃 "+p.RecoverDays+" 天就能恢复到"+Levels[p.Best]+"。";
-        if(p.Away>0)return "已离开 "+p.Away+" 个活跃日，再离开 "+(p.NextAway-p.Away)+" 个活跃日将"+(p.Level==1?"休眠":"回退一阶")+"。";
-        if(p.Best<3)return "再"+(r.Id=="idle"?"陪伴":"活跃")+" "+(Milestones[p.Best]-p.Days)+" 天，解锁「"+Partners.Step(r.Id,p.Best+1)+"」。";
-        return r.Id=="idle"?"桌灯的三种形态已集齐。":"三种形态已集齐。回退或休眠时，仍能预览所有收藏。";
+        if(p.Best==0)return Ui.T("首次写入 {0} 文件后解锁。","Edit a {0} file to unlock this companion.",Partners.Label(r.Id));
+        string state=p.Away>0?Ui.T("已离开 "+p.Away+" 个活跃日","Away for "+Days(p.Away)):Ui.T("正在复苏","Recovering");
+        if(p.RecoverDays>0)return state+Ui.T("，再活跃 {0} 天就能恢复到{1}。",
+            p.RecoverDays==1?". One more active day to regain {1}.":". {0} more active days to regain {1}.",
+            p.RecoverDays,Level(p.Best));
+        if(p.Away>0) {
+            int remaining=p.NextAway-p.Away;
+            if(Ui.En)return state+". "+Days(remaining)+(p.Level==1?" until sleep.":" until the next step back.");
+            return state+"，再离开 "+remaining+" 个活跃日将"+(p.Level==1?"休眠":"回退一阶")+"。";
+        }
+        if(p.Best<3)return Ui.T("再{0} {1}，解锁「{2}」。","{1} until you unlock {2}.",
+            r.Id=="idle"?"陪伴":"活跃",Days(Milestones[p.Best]-p.Days),Partners.Step(r.Id,p.Best+1));
+        return r.Id=="idle"?Ui.T("桌灯的三种形态已集齐。","All three lamp forms unlocked."):
+            Ui.T("三种形态已集齐。回退或休眠时，仍能预览所有收藏。","All forms unlocked. You can preview them even during sleep.");
     }
     void PaintPartners(Graphics g) {
         var r=selection;
@@ -389,41 +412,50 @@ internal sealed class GrowthDialog : Form {
         var p=r.Growth;
         Fill(g,Soft,0,0,Split,Body);
         Fill(g,Edge,Split,0,1,Body);
-        LabelAt(g,"近 7 天",bold,Ink,22,5,110,34);
-        LabelAt(g,"写入轮次",note,Muted,118,5,98,34,true);
+        LabelAt(g,Ui.T("近 7 天","Last 7 days"),bold,Ink,22,5,110,34);
+        LabelAt(g,Ui.T("写入轮次","Editing turns"),note,Muted,118,5,98,34,true);
         Fill(g,p.Best==0?Soft:p.RecoverDays>0?Peach:Mint,Detail,13,78,78);
         Current(g,r,Detail+2,15,74);
         LabelAt(g,Partners.Label(r.Id)+"  "+Partners.Name(r.Id),title,Ink,365,6,343,36);
         bool current=front==r.Id;
         Fill(g,current?Teal:Soft,714,12,88,27);
-        Center(g,current?(activity.PinnedPartner==r.Id?"常驻桌前":"正在桌前"):p.Best==0?"未解锁":"已收藏",
+        Center(g,current?(activity.PinnedPartner==r.Id?Ui.T("常驻桌前","Pinned"):Ui.T("正在桌前","On desk")):
+            p.Best==0?Ui.T("未解锁","Locked"):Ui.T("已收藏","Collected"),
             bold,current?Cream:Muted,714,12,88,27);
-        string summary=r.Id=="idle"?"累计陪伴 "+p.Days+" 天    没有文件写入时也会成长":
-            "累计活跃 "+p.Days+" 天    近 7 天活跃 "+r.Recent+" 天    写入 "+r.Writes+" 轮";
-        LabelAt(g,p.Best==0?"未解锁":Levels[p.Level],bold,p.RecoverDays>0?Rose:Teal,366,40,50,26);
-        LabelAt(g,summary,body,Muted,421,40,381,26);
+        string summary=r.Id=="idle"?
+            Ui.T("累计陪伴 {0}    没有文件写入时也会成长","{0} together    Chats count too",Days(p.Days)):
+            Ui.T("累计活跃 {0}    近 7 天活跃 {1} 天    写入 {2}","{0} total    {1} of last 7 days    {2}",
+                Days(p.Days),r.Recent,Turns(r.Writes));
+        int summaryX=Ui.En?433:421;
+        LabelAt(g,p.Best==0?Ui.T("未解锁","Locked"):Level(p.Level),bold,p.RecoverDays>0?Rose:Teal,366,40,summaryX-371,26);
+        LabelAt(g,summary,body,Muted,summaryX,40,802-summaryX,26);
         LabelAt(g,Status(r),note,p.RecoverDays>0?Rose:Muted,366,66,436,26);
-        LabelAt(g,"形态收藏   "+p.Best+" / 3",bold,Purple,Detail,94,147,30);
-        LabelAt(g,"小屋空闲时，点击已解锁的卡片可在桌前预览。",note,Muted,420,94,382,30,true);
-        LabelAt(g,"长期收藏   "+p.Rank+" / 5",bold,Purple,Detail,236,124,30);
+        LabelAt(g,Ui.T("形态收藏","Forms")+"   "+p.Best+" / 3",bold,Purple,Detail,94,147,30);
+        LabelAt(g,Ui.T("小屋空闲时，点击已解锁的卡片可在桌前预览。","When the desk is idle, click an unlocked card to preview it."),note,Muted,420,94,382,30,true);
+        LabelAt(g,Ui.T("长期收藏","Keepsakes")+"   "+p.Rank+" / 5",bold,Purple,Detail,236,124,30);
         int progress=p.Next==0?130:p.Days*130/p.Next;
         Fill(g,Edge,400,248,130,7);
         Fill(g,Teal,400,248,progress,7);
-        string next=p.Next==0?"已集齐全部长期收藏":("再"+(r.Id=="idle"?"陪伴":"活跃")+" "+(p.Next-p.Days)+" 天，获得「"+Partners.Reward(r.Id,p.Rank+1)+"」");
+        string next=p.Next==0?Ui.T("已集齐全部长期收藏","All keepsakes collected"):
+            Ui.T("再{0} {1}，获得「{2}」","{1} until {2}",r.Id=="idle"?"陪伴":"活跃",Days(p.Next-p.Days),Partners.Reward(r.Id,p.Rank+1));
         LabelAt(g,next,bold,Teal,540,236,262,30,true);
         if(r.Id=="python") {
-            if(p.Days<3)LabelAt(g,"累计活跃 3 天可选择位置",note,Muted,462,445,271,29);
+            if(p.Days<3)LabelAt(g,Ui.T("累计活跃 3 天可选择位置","Choose a spot after 3 active days."),note,Muted,462,445,271,29);
         }else if(r.Id=="idle") {
-            LabelAt(g,"桌灯只累计陪伴天数，不会回退。所有工具共享进度，每个自然日记一次。",note,Muted,Detail,446,DetailWidth,25);
-            LabelAt(g,"自动轮换按近 7 天的写入轮次选伙伴，平局时保留原来的伙伴。",note,Muted,Detail,473,DetailWidth,25);
+            LabelAt(g,Ui.T("桌灯只累计陪伴天数，不会回退。所有工具共享进度，每个自然日记一次。",
+                "The lamp grows once a day across all agents and never loses a stage."),note,Muted,Detail,446,DetailWidth,25);
+            LabelAt(g,Ui.T("自动轮换按近 7 天的写入轮次选伙伴，平局时保留原来的伙伴。",
+                "Auto-select uses the last 7 days of writes. The current companion wins ties."),note,Muted,Detail,473,DetailWidth,25);
         }else {
-            LabelAt(g,"连续 14、21、28 个活跃日只使用其他伙伴时，分别降至二阶、一阶、休眠。",note,Muted,Detail,446,DetailWidth,25);
-            LabelAt(g,"重新写入这类文件，每天恢复一阶。休息和纯聊天都不计入离开天数。",note,Muted,Detail,473,DetailWidth,25);
+            LabelAt(g,Ui.T("连续 14、21、28 个活跃日只使用其他伙伴时，分别降至二阶、一阶、休眠。",
+                "After 14 active days away, return to Stage 2, then Stage 1 at 21 and sleep at 28."),note,Muted,Detail,446,DetailWidth,25);
+            LabelAt(g,Ui.T("重新写入这类文件，每天恢复一阶。休息和纯聊天都不计入离开天数。",
+                "Each day you edit this type restores one stage. Chats and days off don’t count."),note,Muted,Detail,473,DetailWidth,25);
         }
         Fill(g,Edge,Detail,511,DetailWidth,1);
-        string status=activity.SaveFailed?"进度保存异常，请检查存档版本和目录权限。":
-            "当前桌前    "+Partners.Label(front)+" "+Partners.Name(front)+"    "+
-            (String.IsNullOrEmpty(activity.PinnedPartner)?"自动轮换":"已常驻");
+        string status=activity.SaveFailed?SaveError():
+            Ui.T("当前桌前","On desk")+"    "+Partners.Label(front)+" "+Partners.Name(front)+"    "+
+            (String.IsNullOrEmpty(activity.PinnedPartner)?Ui.T("自动轮换","Auto-select"):Ui.T("已常驻","Pinned"));
         LabelAt(g,status,bold,activity.SaveFailed?Rose:Purple,Detail,514,DetailWidth,34);
     }
     void PaintDiary(Graphics g) {
@@ -442,38 +474,42 @@ internal sealed class GrowthDialog : Form {
             }
         }else if(ids.Length>0)Picture(g,ids[0],rank,38,40,112);
         else Picture(g,"idle",Math.Max(1,activity.PartnerStage("idle")),38,40,112);
-        LabelAt(g,ids.Length>1?"同桌伙伴":"陪伴日记",heading,Ink,187,30,118,34);
-        LabelAt(g,"已陪伴 "+days+" 天",bold,Purple,314,30,234,34);
-        LabelAt(g,ids.Length==0?"接入工具后开始工作，或从桌景菜单补录历史记录。":
-            "所有工具共享陪伴进度，同一天只记一次。",body,Ink,187,75,526,30);
+        LabelAt(g,ids.Length>1?Ui.T("同桌伙伴","Roommates"):Ui.T("陪伴日记","Daily log"),heading,Ink,187,30,118,34);
+        LabelAt(g,Ui.T("已陪伴 {0}","{0} together",Days(days)),bold,Purple,314,30,234,34);
+        LabelAt(g,ids.Length==0?Ui.T("接入工具后开始工作，或从桌景菜单补录历史记录。","Connect an agent or import history from the desk menu."):
+            Ui.T("所有工具共享陪伴进度，同一天只记一次。","All agents share progress. Each day counts once."),body,Ink,187,75,410,30);
         Meter(g,187,130,3,days,58,Purple);
-        LabelAt(g,days>=3?"第 3 天学会了伸懒腰":"再陪伴 "+(3-days)+" 天就会伸懒腰",note,Muted,374,119,329,30);
+        LabelAt(g,days>=3?Ui.T("第 3 天学会了伸懒腰","Stretch unlocked on day 3"):
+            Ui.T("再陪伴 {0} 就会伸懒腰","{0} until the first stretch",Days(3-days)),note,Muted,374,119,329,30);
         Fill(g,Edge,28,191,684,1);
         Fill(g,Peach,28,219,132,132);
         Picture(g,"books",bound>0?2:count>0?1:0,46,237,96);
-        LabelAt(g,"书架",heading,Ink,187,219,64,32);
-        LabelAt(g,"共 "+count+" 本",bold,Rose,260,219,157,32);
-        LabelAt(g,"合订本 "+bound+" 册    散书 "+loose+" 本",bold,Rose,434,219,278,32,true);
-        LabelAt(g,"写文档每轮添 1 本，还差 "+(15-loose)+" 本就能装订第 "+(bound+1)+" 册。",
+        int countX=Ui.En?302:260;
+        LabelAt(g,Ui.T("书架","Bookshelf"),heading,Ink,187,219,countX-196,32);
+        LabelAt(g,Ui.T("共 "+count+" 本",Ui.Count(count,"book")),bold,Rose,countX,219,417-countX,32);
+        LabelAt(g,Ui.T("合订本 "+bound+" 册    散书 "+loose+" 本",Ui.Count(bound,"volume")+"    "+loose+" unbound"),bold,Rose,434,219,278,32,true);
+        LabelAt(g,Ui.T("写文档每轮添 1 本，还差 {0} 本就能装订第 {1} 册。",
+            "Each turn with document edits adds a book. {0} more for volume {1}.",15-loose,bound+1),
             body,Ink,187,263,530,30);
         Meter(g,187,318,15,loose,22,Rose);
-        LabelAt(g,"本册进度   "+loose+" / 15 本",note,Muted,528,307,184,31,true);
+        LabelAt(g,Ui.T("本册进度   {0} / 15 本","Next volume   {0} / 15",loose),note,Muted,528,307,184,31,true);
         Fill(g,Edge,28,385,684,1);
-        LabelAt(g,activity.SaveFailed?"进度保存异常，请检查存档版本和目录权限。":
-            "陪伴日与活跃日按本地日期累计。预览动作不增加进度。",note,activity.SaveFailed?Rose:Muted,28,398,684,35);
+        LabelAt(g,activity.SaveFailed?SaveError():Ui.T("陪伴日与活跃日按本地日期累计。预览动作不增加进度。",
+            "Days follow your local calendar. Previews don’t change progress."),note,activity.SaveFailed?Rose:Muted,28,398,684,35);
     }
     void PaintJournal(Graphics g,Rectangle clip) {
         if(entries.Count==0) {
             Fill(g,Peach,28,34,112,112);
             Picture(g,"books",0,36,42,96);
-            LabelAt(g,"等一份新作品",heading,Ink,164,42,520,35);
-            LabelAt(g,"打开「按写入类型布置」后修改文件，或从桌景菜单补录历史记录。",body,Ink,164,82,560,36);
+            LabelAt(g,Ui.T("等一份新作品","No activity yet"),heading,Ink,164,42,520,35);
+            LabelAt(g,Ui.T("打开「按写入类型布置」后修改文件，或从桌景菜单补录历史记录。",
+                "Enable “Track file writes” and edit a file, or import history from the desk menu."),body,Ink,164,82,560,36);
             return;
         }
-        LabelAt(g,"工作类别",bold,Ink,24,10,188,32);
-        LabelAt(g,"累计活跃",bold,Ink,198,10,121,32,true);
-        LabelAt(g,"近 7 天写入",bold,Ink,331,10,116,32,true);
-        LabelAt(g,"近 7 天活跃",bold,Ink,487,10,206,32);
+        LabelAt(g,Ui.T("工作类别","Category"),bold,Ink,24,10,188,32);
+        LabelAt(g,Ui.T("累计活跃","Active days"),bold,Ink,198,10,121,32,true);
+        LabelAt(g,Ui.T("近 7 天写入","Writes (7d)"),bold,Ink,331,10,116,32,true);
+        LabelAt(g,Ui.T("近 7 天活跃","Activity in the last 7 days"),bold,Ink,487,10,206,32);
         for(int i=0;i<entries.Count;i++) {
             int y=49+i*55;
             if(S(y)>clip.Bottom||S(y+55)<clip.Top)continue;
@@ -481,12 +517,13 @@ internal sealed class GrowthDialog : Form {
             if(i%2==0)Fill(g,Soft,15,y,704,55);
             Current(g,r,24,y+5,44);
             LabelAt(g,scene.Names[r.Id],body,Ink,81,y,148,55);
-            LabelAt(g,r.Days+" 天",body,Ink,227,y,92,55,true);
-            LabelAt(g,r.Writes+" 轮",body,Ink,333,y,114,55,true);
+            LabelAt(g,Days(r.Days),body,Ink,227,y,92,55,true);
+            LabelAt(g,Turns(r.Writes),body,Ink,333,y,114,55,true);
             Meter(g,487,y+23,7,r.Recent,20,Teal);
-            LabelAt(g,r.Recent==0?"休息中":r.Recent+" 天",bold,r.Recent==0?Muted:Teal,634,y,64,55,true);
+            LabelAt(g,r.Recent==0?Ui.T("休息中","Idle"):Days(r.Recent),bold,r.Recent==0?Muted:Teal,634,y,64,55,true);
         }
-        LabelAt(g,"同类文件每天只记一次。近 7 天没有写入时，已积累的天数仍会保留。",note,Muted,24,55+55*entries.Count,686,32);
+        LabelAt(g,Ui.T("同类文件每天只记一次。近 7 天没有写入时，已积累的天数仍会保留。",
+            "Each category counts once per day. Your total active days carry over even after a week away."),note,Muted,24,55+55*entries.Count,686,32);
     }
     protected override bool ProcessCmdKey(ref Message msg,Keys keyData) {
         if(keyData==Keys.Escape){Close();return true;}

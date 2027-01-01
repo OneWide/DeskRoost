@@ -11,7 +11,7 @@ $opts += '/win32icon:'+(Join-Path $PSScriptRoot 'assets\Lighthouse.ico')
 foreach ($asset in (Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'assets') -File)) {
     if($asset.Extension -in @('.txt','.png')){$opts += '/resource:' + $asset.FullName + ',' + $asset.Name}
 }
-foreach($src in 'Identity','Partners','PartnerProgress','Activity','History','TurnReader','TaskHosts','TaskFeed','DshZstd','DshReader','DshFeed','AntigravityIndex','AntigravityHistory','AntigravityReader','AntigravityFeed','CommunityFeed','Roster','CastDialog','hook\FileTypes','Local','Scene','Moments','Desktop','ConnectDialog','GrowthDialog'){
+foreach($src in 'Identity','Ui','Partners','PartnerProgress','Activity','History','TurnReader','TaskHosts','TaskFeed','DshZstd','DshReader','DshFeed','AntigravityIndex','AntigravityHistory','AntigravityReader','AntigravityFeed','CommunityFeed','Roster','CastDialog','hook\FileTypes','Local','Scene','Moments','Desktop','ConnectDialog','GrowthDialog'){
     $opts += Join-Path $PSScriptRoot ($src+'.cs')
 }
 $desktopExe = Join-Path $target 'DeskRoost.exe'
@@ -29,6 +29,7 @@ foreach($asset in 'emit.py','README.md'){
 }
 if(-not $KeepPlugin){ & (Join-Path $PSScriptRoot 'hook\build.ps1') -OutputRoot (Join-Path $target 'CodexPlugin') }
 if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'README.md')){ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination (Join-Path $target 'README.md') -Force }
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.en.md') -Destination $target -Force
 if($Tests -or $OfflineTests){
     & (Join-Path $PSScriptRoot 'hook\check.ps1') -OutputRoot (Join-Path $target 'CodexPlugin')
     $testDir = Join-Path $PSScriptRoot 'tests'
@@ -40,7 +41,7 @@ if($Tests -or $OfflineTests){
     foreach($asset in 'libzstd.dll','LICENSE','NOTICE.txt'){
         Copy-Item -LiteralPath (Join-Path $vendor $asset) -Destination $runtime -Force
     }
-    $checks=@('ActivityTests','HistoryTests','GrowthTests','TurnReaderTests','PresenceTests','DshZstdTests','CodexSubmissionTests','DshReaderTests','AntigravityIndexTests','AntigravityReaderTests','AntigravityFeedTests','RosterTests','CommunityFeedTests','DuoSceneTests','PartnerStatsTests','PartnerSceneTests','PartnerProgressTests','AwardTests')
+    $checks=@('ActivityTests','HistoryTests','GrowthTests','TurnReaderTests','PresenceTests','DshZstdTests','CodexSubmissionTests','DshReaderTests','AntigravityIndexTests','AntigravityReaderTests','AntigravityFeedTests','RosterTests','CommunityFeedTests','DuoSceneTests','PartnerStatsTests','PartnerSceneTests','PartnerProgressTests','AwardTests','LanguageTests')
     if($Tests){$checks+=@('HostExitTests','SharedHostTests','SharedActivityTests','WindowTests','CastDialogTests')}
     foreach($name in $checks){
         $binary=Join-Path $testOutput ($name+'.exe')

@@ -21,7 +21,7 @@ internal static class CastDialogTests {
     static void CheckEditor(Scene scene,CastChoice[] original){
         using(var w=new CastDialog(scene,original,2)){
             w.Show();Application.DoEvents();
-            Check(w.Text=="DeskRoost 角色与座位","cast window name");
+            Check(w.Text==(Ui.En?"DeskRoost Characters and Seats":"DeskRoost 角色与座位"),"cast window name");
             var skins=Part<ComboBox>(w,"skin_codex").Items.Cast<string>().ToArray();
             Check(skins.Length==3&&!skins.Any(s=>s.Contains("\u00b7")),"three plain character names");
             Check(w.Choices.Select(c=>c.Skin).SequenceEqual(new[]{"codex","dsh","gemini"}) &&
@@ -41,7 +41,7 @@ internal static class CastDialogTests {
             Click(w,"auto_codex");
             using(var bitmap=new Bitmap(w.Width,w.Height)){
                 w.DrawToBitmap(bitmap,new Rectangle(Point.Empty,w.Size));
-                bitmap.Save(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Cast.png"),System.Drawing.Imaging.ImageFormat.Png);
+                bitmap.Save(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,Ui.En?"Cast.en.png":"Cast.png"),System.Drawing.Imaging.ImageFormat.Png);
             }
             Part<ComboBox>(w,"skin_codex").SelectedIndex=1;
             Seats(w,"dsh","dsh","gemini");
@@ -68,7 +68,7 @@ internal static class CastDialogTests {
     [STAThread]
     static int Main(){
         try{
-            Application.EnableVisualStyles();
+            Ui.Use(Ui.Chinese);Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             var choices=new[]{
                 new CastChoice{Id="codex",Name="Codex",Mode="auto",Skin="codex",Connected=true,Count=24,Last=43},
@@ -77,6 +77,8 @@ internal static class CastDialogTests {
             };
             using(var scene=new Scene()){
                 scene.Frame.SetPixel(128,80,Color.Magenta);
+                CheckEditor(scene,choices);
+                Ui.Use(Ui.English);scene.RefreshLanguage();
                 CheckEditor(scene,choices);
                 var extra=Enumerable.Range(0,8).Select(i=>new CastChoice{
                     Id="guest"+i,Name="Guest "+i,Mode="auto",Skin="gemini",Connected=true

@@ -1,6 +1,6 @@
 # DeskRoost 项目导览
 
-DeskRoost 1.0 的书桌有两套独立的排名。近七天向哪个 AI 提交的任务多，决定三位角色中谁坐中间。哪类文件的写入轮次多，决定哪个伙伴站在桌前。所有工具共用一份成长记录。累计活跃日解锁形态和收藏，最近一段时间的工作方向影响伙伴当前的样子。
+DeskRoost 1.1 的书桌有两套独立的排名。近七天向哪个 AI 提交的任务多，决定三位角色中谁坐中间。哪类文件的写入轮次多，决定哪个伙伴站在桌前。所有工具共用一份成长记录。累计活跃日解锁形态和收藏，最近一段时间的工作方向影响伙伴当前的样子。
 
 ![三位角色在同一张桌上做不同的事](images/Agents.png)
 
@@ -126,7 +126,7 @@ Codex 插件还有一个入口 `Receive`，同时提供短时动作、提交和�
 
 两种导入都由用户主动发起，独立于实时分类开关。[HistoryScan](../desktop/History.cs) 逐个处理主会话文件。三个内置来源都跳过能明确识别的子会话。近期记录保留按轮次核对所需的摘要，更早的记录压缩为逐日类别集合。[Activity.cs](../desktop/Activity.cs) 再把三个来源的日期合并，同一天、同一类别只累计一次。重复导入不会重播旧动作。
 
-所有工具共用 `%LOCALAPPDATA%\SceneTable\Codex\activity.json`。窗口与角色偏好保存在同目录的 `settings.json`。v1.0 沿用 v0.9 的存档格式 3，长期保留可确认的陪伴日、各类型活跃日期、累计值和伙伴偏好。已有日期直接参与退化、复苏和长期收藏计算。逐日的提交次数、写入轮次、最近活跃分钟及去重标记只保留七天。
+所有工具共用 `%LOCALAPPDATA%\SceneTable\Codex\activity.json`。语言、窗口与角色偏好保存在同目录的 `settings.json`。v1.1 沿用 v0.9 的存档格式 3，长期保留可确认的陪伴日、各类型活跃日期、累计值和伙伴偏好。已有日期直接参与退化、复苏和长期收藏计算。逐日的提交次数、写入轮次、最近活跃分钟及去重标记只保留七天。
 
 补入更早的记录后，`Activity.Progress` 会按日期重新计算。例如补到某天的 Go 写入，原来只写 TypeScript 的那天就变成了地鼠的活跃日。计算结果缓存在内存里，新增日期、跨日或清空进度后才需要重算。
 
@@ -139,6 +139,7 @@ Codex 插件还有一个入口 `Receive`，同时提供短时动作、提交和�
 | 想改什么 | 先打开 | 用什么验证 |
 | --- | --- | --- |
 | 桌面入口和单实例启动 | [Program.cs](../desktop/Program.cs) | 第二次打开小屋会唤回已有窗口 |
+| 界面语言和系统默认值 | [Ui.cs](../desktop/Ui.cs)、[Local.cs](../desktop/Local.cs) | [语言测试](../desktop/tests/LanguageTests.cs) |
 | 右键菜单、缩放、托盘 | [Desktop.cs](../desktop/Desktop.cs) 的 `RebuildMenu` | [窗口测试](../desktop/tests/WindowTests.cs) |
 | 谁出场、谁坐中间 | [Roster.cs](../desktop/Roster.cs) | [座位测试](../desktop/tests/RosterTests.cs) |
 | 哪些文件添书或点亮物件 | [FileTypes.cs](../desktop/hook/FileTypes.cs) 和 [物件表](../desktop/art/lib/catalog.mjs) | [历史测试](../desktop/tests/HistoryTests.cs)及钩子检查 |

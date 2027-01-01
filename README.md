@@ -7,9 +7,9 @@
   Shows live activity for Codex, dsh, and Antigravity, and grows 20 pixel companions from recognized file writes.
 </p>
 
-<p><img src="https://img.shields.io/badge/Windows-10%2F11_x64-4493F8?style=flat-square" alt="Windows 10/11 x64">&nbsp;<img src="https://img.shields.io/badge/.NET-4.8_WinForms-512BD4?style=flat-square" alt=".NET 4.8 WinForms">&nbsp;<img src="https://img.shields.io/badge/Local_Only-No_Server-2ea043?style=flat-square" alt="Local Only">&nbsp;<img src="https://img.shields.io/badge/release-v1.0-2ea043?style=flat-square" alt="v1.0">&nbsp;<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f4c430?style=flat-square" alt="MIT License"></a></p>
+<p><img src="https://img.shields.io/badge/Windows-10%2F11_x64-4493F8?style=flat-square" alt="Windows 10/11 x64">&nbsp;<img src="https://img.shields.io/badge/.NET-4.8_WinForms-512BD4?style=flat-square" alt=".NET 4.8 WinForms">&nbsp;<img src="https://img.shields.io/badge/Local_Only-No_Server-2ea043?style=flat-square" alt="Local Only">&nbsp;<img src="https://img.shields.io/badge/release-v1.1-2ea043?style=flat-square" alt="v1.1">&nbsp;<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f4c430?style=flat-square" alt="MIT License"></a></p>
 
-<sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick start</a> · <a href="#showcases">Showcases</a> · <a href="#local-data">Local data</a> · <a href="desktop/README.md">Docs</a></sub>
+<sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick start</a> · <a href="#showcases">Showcases</a> · <a href="#local-data">Local data</a> · <a href="desktop/README.en.md">Docs</a></sub>
 
 <br>
 
@@ -36,9 +36,11 @@ DeskRoost is a lightweight Windows desktop widget that places **Codex**, **dsh**
 
 ## Quick start
 
-Requires **Windows 10 or 11 x64** with **.NET Framework 4.8**. App menus are in Simplified Chinese.
+Requires **Windows 10 or 11 x64** with **.NET Framework 4.8**.
 
-- **[Windows ZIP](https://github.com/OneWide/DeskRoost/releases/download/v1.0/DeskRoost-Windows-1.0.zip)**: extract the entire folder and run `DeskRoost.exe`. When upgrading, [keep your existing Codex plugin in place](desktop/README.md#从旧版本升级).
+DeskRoost follows the Windows display language by default. Right-click the room and open **Language / 语言** to switch between **English** and **简体中文**.
+
+- **[Windows ZIP](https://github.com/OneWide/DeskRoost/releases/download/v1.1/DeskRoost-Windows-1.1.zip)**: extract the entire folder and run `DeskRoost.exe`. When upgrading, [keep your existing Codex plugin in place](desktop/README.en.md#upgrading).
 - **From source** (pixel sprites are included in the repository):
 
 ```powershell
@@ -48,16 +50,16 @@ Requires **Windows 10 or 11 x64** with **.NET Framework 4.8**. App menus are in 
 
 Right-click the room to complete initial setup:
 
-1. **Connect agents**: select **接入 dsh** or **接入 Antigravity**. For Codex, open **连接 Codex…**, install the local plugin, restart Codex, and review its commands in `/hooks` before granting trust. Enable **跟随 Codex 本机任务记录** for long-running tasks.
-2. **Import history**: select **继承历史成长…** to scan available Codex sessions (including archived sessions) and enabled dsh and Antigravity logs. Running the import again does not double-count. Select **补录近 7 天布景…** to limit the scan to the last seven days.
-3. **Track new writes**: enable **按写入类型布置** to count recognized file writes going forward. This option is off by default; manual import works independently.
+1. **Connect agents**: select **Connect dsh** or **Connect Antigravity**. For Codex, open **Connect Codex…**, install the local plugin, restart Codex, and review its commands in `/hooks` before granting trust. Enable **Follow local Codex tasks** for long-running tasks.
+2. **Import history**: select **Import history…** to scan available Codex sessions (including archived sessions) and enabled dsh and Antigravity logs. Running the import again does not double-count. Select **Import last 7 days…** to limit the scan to the last seven days.
+3. **Track new writes**: enable **Track file writes** to count recognized file writes going forward. This option is off by default; manual import works independently.
 
 ---
 
 ## Showcases
 
 <div align="center">
-  <img src="docs/images/deskroost.gif" width="600" alt="DeskRoost 1.0 animation: three agents working with a blue bird and sleeping crab.">
+  <img src="docs/images/deskroost.gif" width="600" alt="DeskRoost 1.1 animation: three agents working with a blue bird and sleeping crab.">
   <br>
   <sub>The seated agent with the most turns in the last seven days takes the center seat.</sub>
 </div>
@@ -91,7 +93,7 @@ Five lifetime keepsakes unlock at **14, 30, 60, 100, and 365** cumulative active
 Only active days spent writing *other* companions' file types count as time away. Days off, chats, and edits to categories without companions are ignored. After **14, 21, and 28** active days away, a companion steps back to stage 2, stage 1, and asleep. Writing that file type again restores one stage per active day, while unlocked forms and keepsakes remain intact.
 
 <p align="center">
-  <img src="docs/images/showcase-recovery.png" width="840" alt="Go gopher asleep after 29 active days away and reviving on its first active day back.">
+  <img src="docs/images/showcase-recovery-en.png" width="840" alt="Go gopher asleep after 29 active days away and reviving on its first active day back.">
   <br>
   <sub>Asleep after 29 active days on other categories (left), reviving on day one back in Go (right).</sub>
 </p>
@@ -108,10 +110,10 @@ The window can be dragged anywhere on screen. Double-click toggles between the f
 
 ### Seats and collection
 
-Use **角色与座位** to configure seat limits (1–3), display mode (auto, pinned, or hidden), and character skins. Use **成长图鉴 → 桌前伙伴** to inspect rankings, browse keepsakes, pin a companion, or preview any unlocked card for three seconds while idle.
+Use **Characters and Seats** to configure seat limits (1–3), display mode (auto, pinned, or hidden), and character skins. Use **Growth Journal → Companions** to inspect rankings, browse keepsakes, pin a companion, or preview any unlocked card for three seconds while idle.
 
 <p align="center">
-  <img src="docs/images/showcase-windows.png" width="840" alt="Character seats dialog on the left and the C++ gear robot with all five keepsakes on the right.">
+  <img src="docs/images/showcase-windows-en.png" width="840" alt="Character seats dialog on the left and the C++ gear robot with all five keepsakes on the right.">
   <br>
   <sub>Seat configuration dialog (left) and the C++ gear robot collection at 5/5 keepsakes (right).</sub>
 </p>
@@ -143,7 +145,7 @@ Additional local tools can report event summaries through the [community adapter
 
 - **Front companion ranking**: sums recognized successful writes over the last seven days across connected agents. One turn touching multiple TypeScript files counts once; ties keep the current companion.
 - **Bookshelf**: each turn with document edits adds 1 book; every 15 books bind into a gold-bound volume.
-- **Documentation** (Simplified Chinese): [User guide](desktop/README.md) · [Architecture](docs/PROJECT.md) · [Build and tests](desktop/BUILD.md) · [Art and dependencies](docs/SOURCES.md)
+- **Documentation**: [User guide](desktop/README.en.md) · [Chinese guide](desktop/README.md) · [Architecture (Chinese)](docs/PROJECT.md) · [Build and tests (Chinese)](desktop/BUILD.md) · [Art and dependencies (Chinese)](docs/SOURCES.md)
 
 </details>
 
@@ -151,4 +153,4 @@ Additional local tools can report event summaries through the [community adapter
 
 ## License
 
-DeskRoost **1.0** is released under the [MIT License](LICENSE). Bundled Zstandard (`desktop/vendor/zstd/`) remains under its [BSD-3-Clause license](desktop/vendor/zstd/LICENSE). See [art and dependencies](docs/SOURCES.md) for reference notes.
+DeskRoost **1.1** is released under the [MIT License](LICENSE). Bundled Zstandard (`desktop/vendor/zstd/`) remains under its [BSD-3-Clause license](desktop/vendor/zstd/LICENSE). See [art and dependencies](docs/SOURCES.md) for reference notes.
